@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Палитра и шрифты. Тёплая бумага, чернила, глина — без неона и градиентов.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-paper: #f3f0ea;
+  --color-paper-soft: #faf8f4;
+  --color-ink: #17140f;
+  --color-ink-soft: #4b453c;
+  --color-muted: #6f6659;
+  --color-line: #ddd5c8;
+  --color-clay: #a9502b;
+  --color-clay-soft: #e7d6c6;
+
+  --font-display: var(--font-cormorant), "Times New Roman", Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --breakpoint-xs: 30rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-clay);
+    color: var(--color-paper-soft);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* --- кнопки --- */
+  .btn,
+  .btn-dark,
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[12px] font-medium uppercase tracking-[0.18em] transition-colors duration-300;
+  }
+
+  .btn-dark {
+    @apply bg-ink text-paper-soft hover:bg-clay;
+  }
+
+  .btn-outline {
+    @apply border border-ink/20 text-ink hover:border-ink hover:bg-ink hover:text-paper-soft;
+  }
+
+  .btn-arrow {
+    display: inline-block;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn:hover .btn-arrow,
+  .group:hover .btn-arrow {
+    transform: translate(3px, -3px);
+  }
+
+  /* --- подчёркивание ссылок «из-под курсора» --- */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+    padding-bottom: 2px;
+  }
+
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* --- появление при скролле (Reveal.tsx) --- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, 28px));
+    transition:
+      opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .reveal.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* --- анимации первого экрана --- */
+  .hero-line {
+    animation: hero-line 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-in {
+    animation: fade-up 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* --- бегущая строка --- */
+  .marquee {
+    animation: marquee 46s linear infinite;
+  }
+
+  .marquee-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee-wrap:hover .marquee {
+    animation-play-state: paused;
+  }
+
+  /* --- вращающийся текст на бейдже --- */
+  .spin-slow {
+    animation: spin-slow 28s linear infinite;
+  }
+
+  /* --- пульсирующее кольцо у кнопки «Смотреть» --- */
+  .pulse-ring {
+    animation: pulse-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  /* --- зерно поверх страницы --- */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* --- ссылка «к содержимому» для клавиатуры --- */
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 200;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper-soft);
+    padding: 10px 18px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: top 0.25s ease;
+  }
+
+  .skip-link:focus {
+    top: 16px;
+  }
+}
+
+@keyframes hero-line {
+  from {
+    transform: translateY(106%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
